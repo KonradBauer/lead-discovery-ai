@@ -1,7 +1,7 @@
 # Lead Finder MVP — Kontekst techniczny
 
 Branch: `feature/lead-finder-mvp`
-Ostatnia aktualizacja: 2026-05-18 (Faza 2)
+Ostatnia aktualizacja: 2026-05-18 (Faza 4)
 
 ## Stack techniczny
 
@@ -176,6 +176,30 @@ Kluczowe ograniczenia wpływające na implementację:
 - Typed errors — `throw new AppError(...)`, nie `throw "string"`
 - Rate limiting na każdym public endpoint
 - `nodemailer` TYLKO server-side — nigdy importować w Client Components
+
+## Zmiany — Faza 4 (2026-05-18)
+
+### Nowe pliki
+- `lib/claude.ts` — `generateColdEmail(lead)`, model haiku-4-5, prompt PL, JSON response
+- `lib/mailer.ts` — Nodemailer singleton, port 587 STARTTLS, `send(options)` throws AppError
+- `lib/excel.ts` — ExcelJS builder, 12 kolumn, return `Buffer` (cast do BodyInit w route)
+- `app/api/leads/[id]/generate-email/route.ts` — POST, zapisuje do email_generated
+- `app/api/leads/[id]/send-email/route.ts` — POST, INSERT email_logs, UPDATE status→contacted
+- `app/api/leads/export/route.ts` — GET Excel download z filtrami
+- `lib/claude.test.ts`, `lib/mailer.test.ts`, `lib/excel.test.ts`, `send-email/route.test.ts`
+
+### Modyfikacje
+- `app/leads/[id]/LeadDetailForm.tsx` — sekcja "Email pitch" (generate + send), sonner toasts
+- `app/leads/LeadsTable.tsx` — button "Eksportuj do Excel" z aktualnymi filtrami
+- `app/layout.tsx` — `<Toaster position="bottom-right" />` dodany
+
+### Fix TypeScript 6 (Buffer generics)
+TypeScript 6 + @types/node 22 strictuje generyki `Buffer<ArrayBufferLike>` / `Uint8Array<ArrayBufferLike>`.  
+`BodyInit` wymaga `ArrayBufferView.buffer: ArrayBuffer`, nie `ArrayBufferLike`.  
+Obejście: `buffer as unknown as BodyInit` w route.ts (runtime-safe — Node.js Buffer IS valid BodyInit).  
+ExcelJS `wb.xlsx.load`: `buf as unknown as ArrayBuffer` (ExcelJS `Buffer` = `interface Buffer extends ArrayBuffer {}`).
+
+---
 
 ## Zmiany — Faza 3 (2026-05-18)
 

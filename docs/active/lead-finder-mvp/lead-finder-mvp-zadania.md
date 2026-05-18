@@ -150,22 +150,22 @@ Ostatnia aktualizacja: 2026-05-18
 
 ## Faza 4: Outreach
 
-### Unit 7: AI Email Generation
+### Unit 7: AI Email Generation ✅
 
-- [ ] Stwórz: `lib/claude.ts` — `generateColdEmail(lead)` → `{ subject, body }`
-- [ ] Model: `claude-haiku-4-5-20251001`, max 400 tokenów
-- [ ] Prompt w języku polskim, 3 akapity max, 150 słów max
-- [ ] Prompt zawiera: name, category, city, website (lub info o braku), performance_score, issues
-- [ ] Parsowanie JSON response z `response.content[0].text`
-- [ ] Stwórz: `app/api/leads/[id]/generate-email/route.ts` — POST endpoint
-- [ ] Zapisz do `leads.email_generated` po generacji
-- [ ] Modyfikuj: `app/leads/[id]/LeadDetailForm.tsx` — sekcja z subject input + body textarea
-- [ ] Button "Generuj ponownie" — nadpisuje poprzedni pitch
-- [ ] Stwórz: `lib/claude.test.ts` — unit testy z mock Anthropic SDK
+- [x] Stwórz: `lib/claude.ts` — `generateColdEmail(lead)` → `{ subject, body }`
+- [x] Model: `claude-haiku-4-5-20251001`, max 400 tokenów
+- [x] Prompt w języku polskim, 3 akapity max, 150 słów max
+- [x] Prompt zawiera: name, category, city, website (lub info o braku), performance_score, issues
+- [x] Parsowanie JSON response z `response.content[0].text`
+- [x] Stwórz: `app/api/leads/[id]/generate-email/route.ts` — POST endpoint
+- [x] Zapisz do `leads.email_generated` po generacji
+- [x] Modyfikuj: `app/leads/[id]/LeadDetailForm.tsx` — sekcja z subject input + body textarea
+- [x] Button "Generuj ponownie" — nadpisuje poprzedni pitch
+- [x] Stwórz: `lib/claude.test.ts` — unit testy z mock Anthropic SDK
 
-**Test: [Unit]** `generateColdEmail` z mock Claude zwraca `{ subject, body }` jako string
-**Test: [Unit]** Lead z `website: null` → prompt zawiera "firma nie ma strony internetowej"
-**Test: [Unit]** Lead z `performance_score: 28` → prompt zawiera score 28
+**Test: [Unit]** ✅ `generateColdEmail` z mock Claude zwraca `{ subject, body }` jako string
+**Test: [Unit]** ✅ Lead z `website: null` → prompt zawiera "firma nie ma strony internetowej"
+**Test: [Unit]** ✅ Lead z `performance_score: 28` → prompt zawiera score 28
 **Test: [E2E]** Kliknij "Generuj pitch" → loading state, potem textarea z wygenerowanym emailem
 **Test: [E2E]** Edytuj wygenerowany email → po blur auto-save, po odświeżeniu strony treść zachowana
 
@@ -174,26 +174,26 @@ Ostatnia aktualizacja: 2026-05-18
 
 ---
 
-### Unit 8: Email Sending + Excel Export
+### Unit 8: Email Sending + Excel Export ✅
 
-- [ ] Stwórz: `lib/mailer.ts` — Nodemailer singleton (GMAIL_USER + GMAIL_APP_PASSWORD, port 587)
-- [ ] `mailer.send(options)` → throws AppError przy SMTP failure
-- [ ] Stwórz: `app/api/leads/[id]/send-email/route.ts` — POST endpoint
-- [ ] Validate: lead.email !== null, w przeciwnym razie 400
-- [ ] INSERT email_logs po wysłaniu
-- [ ] UPDATE leads.status = 'contacted' (jeśli był 'new')
-- [ ] Stwórz: `lib/excel.ts` — ExcelJS builder z kolumnami leadów
-- [ ] Kolumny .xlsx: Nazwa, Adres, Miasto, Branża, Telefon, Email, Strona, Grade, Score, Status, Notatki, Data dodania
-- [ ] Stwórz: `app/api/leads/export/route.ts` — GET z filtrami → download .xlsx
-- [ ] `Content-Disposition: attachment; filename="leady-YYYY-MM-DD.xlsx"`
-- [ ] UI: toast sukcesu po wysłaniu + zmiana statusu w UI
-- [ ] UI: button "Eksportuj do Excel" na `/leads` z aktualnymi filtrami
-- [ ] Stwórz: `lib/mailer.test.ts`, `lib/excel.test.ts`
+- [x] Stwórz: `lib/mailer.ts` — Nodemailer singleton (GMAIL_USER + GMAIL_APP_PASSWORD, port 587)
+- [x] `mailer.send(options)` → throws AppError przy SMTP failure
+- [x] Stwórz: `app/api/leads/[id]/send-email/route.ts` — POST endpoint
+- [x] Validate: lead.email !== null, w przeciwnym razie 400
+- [x] INSERT email_logs po wysłaniu
+- [x] UPDATE leads.status = 'contacted' (jeśli był 'new')
+- [x] Stwórz: `lib/excel.ts` — ExcelJS builder z kolumnami leadów
+- [x] Kolumny .xlsx: Nazwa, Adres, Miasto, Branża, Telefon, Email, Strona, Grade, Score, Status, Notatki, Data dodania
+- [x] Stwórz: `app/api/leads/export/route.ts` — GET z filtrami → download .xlsx
+- [x] `Content-Disposition: attachment; filename="leady-YYYY-MM-DD.xlsx"`
+- [x] UI: toast sukcesu po wysłaniu + zmiana statusu w UI
+- [x] UI: button "Eksportuj do Excel" na `/leads` z aktualnymi filtrami
+- [x] Stwórz: `lib/mailer.test.ts`, `lib/excel.test.ts`
 
-**Test: [Unit]** `POST /api/leads/[id]/send-email` z lead bez emaila → 400 z jasnym komunikatem
-**Test: [Unit]** `mailer.send` z mock transporter zwraca void bez błędu
-**Test: [Unit]** Excel builder tworzy poprawny Buffer z oczekiwanymi kolumnami
-**Test: [Unit]** Export z filtrem `grade=F` zawiera tylko leady F w arkuszu
+**Test: [Unit]** ✅ `POST /api/leads/[id]/send-email` z lead bez emaila → 400 z jasnym komunikatem
+**Test: [Unit]** ✅ `mailer.send` z mock transporter zwraca void bez błędu
+**Test: [Unit]** ✅ Excel builder tworzy poprawny Buffer z oczekiwanymi kolumnami
+**Test: [Unit]** ✅ Export z filtrem `grade=F` zawiera tylko leady F w arkuszu
 **Test: [E2E]** Kliknij "Wyślij email" → loading state, sukces toast, status leadu zmienia się na "Skontaktowany"
 **Test: [E2E]** Kliknij "Eksportuj do Excel" → przeglądarka pobiera plik .xlsx
 
@@ -208,4 +208,4 @@ Ostatnia aktualizacja: 2026-05-18
 - [x] Faza 1: Fundament (Units 1-2) ✅ — commit 48c2680
 - [x] Faza 2: Data Pipeline (Units 3-4) ✅
 - [x] Faza 3: UI + CRM (Units 5-6) ✅
-- [ ] Faza 4: Outreach (Units 7-8)
+- [x] Faza 4: Outreach (Units 7-8) ✅

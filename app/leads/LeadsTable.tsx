@@ -30,6 +30,16 @@ const STATUS_LABELS: Record<string, string> = {
 const GRADES = ['A', 'B', 'C', 'F', 'N/A', 'error'] as const
 const STATUSES = ['new', 'contacted', 'replied', 'won', 'lost'] as const
 
+function buildExportUrl(filters: Filters): string {
+  const sp = new URLSearchParams()
+  if (filters.status) sp.set('status', filters.status)
+  if (filters.grade) sp.set('grade', filters.grade)
+  if (filters.city) sp.set('city', filters.city)
+  if (filters.query) sp.set('query', filters.query)
+  const qs = sp.toString()
+  return `/api/leads/export${qs ? `?${qs}` : ''}`
+}
+
 export function LeadsTable({ leads, total, page, filters }: Props) {
   const router = useRouter()
   const pathname = usePathname()
@@ -86,6 +96,12 @@ export function LeadsTable({ leads, total, page, filters }: Props) {
           <option value="">Wszystkie statusy</option>
           {STATUSES.map(s => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
         </select>
+        <a
+          href={buildExportUrl(filters)}
+          className="ml-auto px-3 py-1.5 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 transition-colors whitespace-nowrap"
+        >
+          Eksportuj do Excel
+        </a>
       </div>
 
       {/* Table */}
