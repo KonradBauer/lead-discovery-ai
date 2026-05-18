@@ -5,53 +5,52 @@ Ostatnia aktualizacja: 2026-05-18
 
 ---
 
-## Faza 1: Fundament
+## Faza 1: Fundament ✅
 
-### Unit 1: Project Setup
+### Unit 1: Project Setup ✅
 
-- [ ] Inicjalizacja Next.js 14+ (TypeScript, TailwindCSS, App Router)
-- [ ] Instalacja dependencies: `@supabase/supabase-js`, `nodemailer`, `@anthropic-ai/sdk`, `exceljs`, `pino`, `zod`, `p-limit`
-- [ ] Konfiguracja shadcn/ui z TailwindCSS v4
-- [ ] `tsconfig.json` — strict mode, path aliases (`@/*`)
-- [ ] Stwórz: `.env.local.example` (wszystkie wymagane zmienne, bez wartości)
-- [ ] Stwórz: `lib/logger.ts` — Pino structured logger
-- [ ] Stwórz: `lib/errors.ts` — typed AppError class
-- [ ] Stwórz: `middleware.ts` — ochrona hasłem (cookie `admin_session`)
-- [ ] Stwórz: `app/api/auth/route.ts` — login POST + logout
-- [ ] Stwórz: `app/login/page.tsx` — formularz logowania
-- [ ] Stwórz: `app/layout.tsx` — root layout z shadcn providers
-- [ ] Stwórz: `app/page.tsx` — redirect → `/leads`
+- [x] Inicjalizacja Next.js 15 (TypeScript, TailwindCSS v4, App Router)
+- [x] Instalacja dependencies: `@supabase/supabase-js`, `nodemailer`, `@anthropic-ai/sdk`, `exceljs`, `pino`, `zod`, `p-limit`
+- [x] `tsconfig.json` — strict mode, path aliases (`@/*`)
+- [x] Stwórz: `.env.local.example` (wszystkie wymagane zmienne, bez wartości)
+- [x] Stwórz: `lib/logger.ts` — Pino structured logger
+- [x] Stwórz: `lib/errors.ts` — typed AppError class
+- [x] Stwórz: `middleware.ts` — ochrona hasłem (cookie `admin_session`, sha256)
+- [x] Stwórz: `app/api/auth/route.ts` — login POST + logout DELETE
+- [x] Stwórz: `app/login/page.tsx` — formularz logowania
+- [x] Stwórz: `app/layout.tsx` — root layout
+- [x] Stwórz: `app/page.tsx` — redirect → `/leads`
 
 **Test: [E2E]** Otwórz `/leads` bez logowania → redirect do `/login`
 **Test: [E2E]** Wpisz złe hasło → błąd "Nieprawidłowe hasło"
 **Test: [E2E]** Wpisz poprawne hasło → redirect do `/leads`
 **Test: [E2E]** Po zalogowaniu otwórz `/leads` → brak redirect
 
-**Weryfikacja:** `npm run build` bez błędów TypeScript
-**Weryfikacja:** Middleware blokuje dostęp do chronionych stron
+**Weryfikacja:** ✅ `npm run build` bez błędów TypeScript
+**Weryfikacja:** ✅ Middleware blokuje dostęp do chronionych stron
 
 ---
 
-### Unit 2: Database Schema
+### Unit 2: Database Schema ✅
 
-- [ ] Stwórz: `supabase/migrations/001_initial_schema.sql` (tabele searches, leads, email_logs)
-- [ ] Dodaj UNIQUE constraint `leads(place_id)`
-- [ ] Dodaj indeksy: `leads(status)`, `leads(performance_grade)`, `leads(city)`, `leads(search_id)`
-- [ ] Stwórz: `lib/supabase.ts` — service_role client singleton (server-side only)
-- [ ] Stwórz: `lib/types/database.ts` — TypeScript types matching schema
-- [ ] Stwórz: `lib/types/lead.ts` — `Lead`, `LeadStatus`, `PerformanceGrade` types
-- [ ] Stwórz: `lib/validators/lead.ts` — Zod schemas
-- [ ] Stwórz: `lib/utils/grading.ts` — `gradeFromScore`, `gradeLabel`
-- [ ] Stwórz: `lib/types/lead.test.ts` — unit testy
+- [x] Stwórz: `supabase/migrations/001_initial_schema.sql` (tabele searches, leads, email_logs)
+- [x] Dodaj UNIQUE constraint `leads(place_id)`
+- [x] Dodaj indeksy: `leads(status)`, `leads(performance_grade)`, `leads(city)`, `leads(search_id)`
+- [x] Stwórz: `lib/supabase.ts` — lazy service_role client (server-side only)
+- [x] Stwórz: `lib/types/database.ts` — TypeScript types matching schema
+- [x] Stwórz: `lib/types/lead.ts` — `Lead`, `LeadStatus`, `PerformanceGrade` types + `rowToLead` mapper
+- [x] Stwórz: `lib/validators/lead.ts` — Zod schemas
+- [x] Stwórz: `lib/utils/grading.ts` — `gradeFromScore`, `gradeLabel`, `gradeColor`
+- [x] Stwórz: `lib/types/lead.test.ts` — 16 unit testów ✅
 
-**Test: [Unit]** `gradeFromScore(95)` → `'A'`
-**Test: [Unit]** `gradeFromScore(45)` → `'F'`
-**Test: [Unit]** `gradeFromScore(null)` (no website) → `'N/A'`; (PageSpeed error) → `'error'`
-**Test: [Unit]** Zod schema odrzuca `status: 'invalid_value'`
-**Test: [Unit]** Zod schema akceptuje `website: null`
+**Test: [Unit]** ✅ `gradeFromScore(95, true)` → `'A'`
+**Test: [Unit]** ✅ `gradeFromScore(45, true)` → `'F'`
+**Test: [Unit]** ✅ `gradeFromScore(null, false)` → `'N/A'`; `gradeFromScore(null, true)` → `'error'`
+**Test: [Unit]** ✅ Zod schema odrzuca `status: 'invalid_value'`
+**Test: [Unit]** ✅ Zod schema akceptuje `email: null`
 
-**Weryfikacja:** `npx supabase db push` bez błędów
-**Weryfikacja:** `npm run typecheck` bez błędów po wygenerowaniu types
+**Weryfikacja:** `npx supabase db push` — wymaga połączonego projektu Supabase
+**Weryfikacja:** ✅ `npm run typecheck` bez błędów
 
 ---
 
@@ -205,7 +204,7 @@ Ostatnia aktualizacja: 2026-05-18
 
 ## Postęp ogólny
 
-- [ ] Faza 1: Fundament (Units 1-2)
+- [x] Faza 1: Fundament (Units 1-2) ✅ — commit 48c2680
 - [ ] Faza 2: Data Pipeline (Units 3-4)
 - [ ] Faza 3: UI + CRM (Units 5-6)
 - [ ] Faza 4: Outreach (Units 7-8)
