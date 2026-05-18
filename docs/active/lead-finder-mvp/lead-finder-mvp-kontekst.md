@@ -177,6 +177,23 @@ Kluczowe ograniczenia wpływające na implementację:
 - Rate limiting na każdym public endpoint
 - `nodemailer` TYLKO server-side — nigdy importować w Client Components
 
+## Zmiany — Faza 3 (2026-05-18)
+
+### Nowe pliki
+- `components/ui/GradeBadge.tsx`, `ProgressBar.tsx`, `LeadCard.tsx` — UI komponenty
+- `app/search/page.tsx`, `SearchForm.tsx`, `SearchResults.tsx` — Search UI z EventSource + SSE
+- `app/leads/page.tsx`, `LeadsTable.tsx` — CRM lista z filtrami przez URL searchParams
+- `app/leads/[id]/page.tsx`, `LeadDetailForm.tsx` — Lead detail z auto-save on blur
+- `app/api/leads/route.ts` — GET z filtrami (status/grade/city/query/searchId), paginacja 50
+- `app/api/leads/[id]/route.ts` — PATCH z Zod validation
+- Testy: `route.test.ts` (PATCH validation + GET filter) — 6 nowych testów
+
+### Decyzje architektoniczne
+- `/leads` strona: Supabase bezpośrednio z Server Component (brak HTTP round-trip)
+- `/search` wyniki: client-side fetch `/api/leads?searchId=` + EventSource SSE
+- Auto-save: `onBlur` handler, bez debounce (zgodnie ze specyfikacją)
+- `searchId` dodany jako filtr do GET /api/leads (potrzebny przez SearchResults)
+
 ## Zmiany — Faza 2 (2026-05-18)
 
 ### Nowe pliki

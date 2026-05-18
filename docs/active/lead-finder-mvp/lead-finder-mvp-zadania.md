@@ -101,18 +101,18 @@ Ostatnia aktualizacja: 2026-05-18
 
 ---
 
-## Faza 3: UI + CRM
+## Faza 3: UI + CRM ✅
 
-### Unit 5: Lead Discovery UI
+### Unit 5: Lead Discovery UI ✅
 
-- [ ] Stwórz: `app/search/page.tsx` — Server Component wrapper
-- [ ] Stwórz: `app/search/SearchForm.tsx` — Client Component (formularz Miasto+Branża)
-- [ ] Stwórz: `app/search/SearchResults.tsx` — Client Component (EventSource consumer)
-- [ ] EventSource: nasłuchuje `progress`, `result`, `done`
-- [ ] useEffect cleanup: `return () => eventSource.close()`
-- [ ] Stwórz: `components/ui/LeadCard.tsx` — karta leadu z grade badge
-- [ ] Stwórz: `components/ui/GradeBadge.tsx` — kolorowy badge (A=zielony, F=czerwony, N/A=szary)
-- [ ] Stwórz: `components/ui/ProgressBar.tsx`
+- [x] Stwórz: `app/search/page.tsx` — Server Component wrapper
+- [x] Stwórz: `app/search/SearchForm.tsx` — Client Component (formularz Miasto+Branża)
+- [x] Stwórz: `app/search/SearchResults.tsx` — Client Component (EventSource consumer)
+- [x] EventSource: nasłuchuje `progress`, `result`, `done`
+- [x] useEffect cleanup: `return () => eventSource.close()`
+- [x] Stwórz: `components/ui/LeadCard.tsx` — karta leadu z grade badge
+- [x] Stwórz: `components/ui/GradeBadge.tsx` — kolorowy badge (A=zielony, F=czerwony, N/A=szary)
+- [x] Stwórz: `components/ui/ProgressBar.tsx`
 
 **Test: [E2E]** Wpisz "elektryk" + "Warszawa", kliknij "Szukaj" → lista leadów pojawia się, progress bar startuje, grade'y pojawiają się kolejno
 **Test: [E2E]** Lead bez strony → od razu pokazuje badge "Brak strony" (N/A), nie czeka na PageSpeed
@@ -124,17 +124,17 @@ Ostatnia aktualizacja: 2026-05-18
 
 ---
 
-### Unit 6: CRM — Lista i Szczegół Leadu
+### Unit 6: CRM — Lista i Szczegół Leadu ✅
 
-- [ ] Stwórz: `app/api/leads/route.ts` — GET z filtrami (status, grade, city, query), paginacja 50/page
-- [ ] Stwórz: `app/api/leads/[id]/route.ts` — PATCH (status, notes, email, email_generated)
-- [ ] Zod validate PATCH: tylko dozwolone pola, email valid lub null
-- [ ] Stwórz: `app/leads/page.tsx` — Server Component z searchParams
-- [ ] Stwórz: `app/leads/LeadsTable.tsx` — Client Component z filtrami → URL searchParams
-- [ ] Stwórz: `app/leads/[id]/page.tsx` — Lead detail Server Component
-- [ ] Stwórz: `app/leads/[id]/LeadDetailForm.tsx` — edycja email/notes/status, auto-save on blur
-- [ ] Przycisk "Wyślij email" disabled gdy lead.email === null (tooltip "Wpisz email kontaktowy")
-- [ ] Historia wysłanych emaili z `email_logs`
+- [x] Stwórz: `app/api/leads/route.ts` — GET z filtrami (status, grade, city, query, searchId), paginacja 50/page
+- [x] Stwórz: `app/api/leads/[id]/route.ts` — PATCH (status, notes, email, email_generated)
+- [x] Zod validate PATCH: tylko dozwolone pola, email valid lub null
+- [x] Stwórz: `app/leads/page.tsx` — Server Component z searchParams
+- [x] Stwórz: `app/leads/LeadsTable.tsx` — Client Component z filtrami → URL searchParams
+- [x] Stwórz: `app/leads/[id]/page.tsx` — Lead detail Server Component
+- [x] Stwórz: `app/leads/[id]/LeadDetailForm.tsx` — edycja email/notes/status, auto-save on blur
+- [x] Przycisk "Wyślij email" disabled gdy lead.email === null (tooltip "Wpisz email kontaktowy")
+- [x] Historia wysłanych emaili z `email_logs`
 
 **Test: [Unit]** `PATCH /api/leads/[id]` z `{ status: 'invalid' }` → 400
 **Test: [Unit]** `PATCH /api/leads/[id]` z `{ email: 'not-an-email' }` → 400
@@ -207,5 +207,5 @@ Ostatnia aktualizacja: 2026-05-18
 
 - [x] Faza 1: Fundament (Units 1-2) ✅ — commit 48c2680
 - [x] Faza 2: Data Pipeline (Units 3-4) ✅
-- [ ] Faza 3: UI + CRM (Units 5-6)
+- [x] Faza 3: UI + CRM (Units 5-6) ✅
 - [ ] Faza 4: Outreach (Units 7-8)
