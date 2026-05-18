@@ -23,6 +23,7 @@ export type Database = {
           results_count?: number | null
           created_at?: string
         }
+        Relationships: []
       }
       leads: {
         Row: {
@@ -88,6 +89,7 @@ export type Database = {
           notes?: string | null
           created_at?: string
         }
+        Relationships: []
       }
       email_logs: {
         Row: {
@@ -114,7 +116,10 @@ export type Database = {
           recipient_email?: string | null
           sent_at?: string
         }
+        Relationships: []
       }
     }
+    Views: Record<string, never>
+    Functions: Record<string, never>
   }
 }

@@ -54,44 +54,45 @@ Ostatnia aktualizacja: 2026-05-18
 
 ---
 
-## Faza 2: Data Pipeline
+## Faza 2: Data Pipeline ✅
 
-### Unit 3: Google Maps Discovery API
+### Unit 3: Google Maps Discovery API ✅
 
-- [ ] Stwórz: `lib/google-maps.ts` — `searchPlaces`, `getPlaceDetails`
-- [ ] Paginacja: iteracja przez max 3 strony, 2s delay między `next_page_token`
-- [ ] Rate limit Places Details: 10 concurrent z `p-limit`
-- [ ] Stwórz: `lib/validators/search.ts` — Zod schema dla `SearchRequest`
-- [ ] Stwórz: `app/api/search/route.ts` — POST endpoint
-- [ ] Upsert leads z ON CONFLICT(place_id): UPDATE score fields, zachowaj status/notes/email
-- [ ] Stwórz: `lib/google-maps.test.ts` — unit testy z mock fetch
+- [x] Stwórz: `lib/google-maps.ts` — `searchPlaces`, `getPlaceDetails`
+- [x] Paginacja: iteracja przez max 3 strony, 2s delay między `next_page_token`
+- [x] Rate limit Places Details: 10 concurrent z `p-limit` (w route)
+- [x] Zod schema dla `SearchRequest` (już w `lib/validators/lead.ts`)
+- [x] Stwórz: `app/api/search/route.ts` — POST endpoint
+- [x] Upsert leads z ON CONFLICT(place_id): UPDATE score fields, zachowaj status/notes/email
+- [x] Stwórz: `lib/google-maps.test.ts` — unit testy z mock fetch
+- [x] Fix: `lib/types/database.ts` — dodano `Relationships: []` + `Views`/`Functions` do schema (wymóg Supabase JS v2)
 
-**Test: [Unit]** `searchPlaces` z mock API zwraca poprawną tablicę `PlaceSearchResult`
-**Test: [Unit]** Paginacja: mock zwraca `next_page_token` → funkcja wywołuje drugie zapytanie po 2s
-**Test: [Unit]** `getPlaceDetails` mapuje response na `PlaceDetails` z nullable `website`
-**Test: [Unit]** Upsert: drugi import tego samego `place_id` zachowuje istniejący `status`
+**Test: [Unit]** ✅ `searchPlaces` z mock API zwraca poprawną tablicę `PlaceBasic[]`
+**Test: [Unit]** ✅ Paginacja: mock zwraca `next_page_token` → funkcja wywołuje drugie zapytanie
+**Test: [Unit]** ✅ `getPlaceDetails` mapuje response na `PlaceDetails` z nullable `website`
+**Test: [Unit]** Upsert: drugi import tego samego `place_id` zachowuje istniejący `status` (wymaga Supabase — weryfikacja manualna)
 
 **Weryfikacja:** POST "elektryk Warszawa" zwraca ≥10 firm
 **Weryfikacja:** Leady w Supabase mają poprawne `place_id`, `name`, `website` (lub null)
 
 ---
 
-### Unit 4: PageSpeed Qualification (SSE)
+### Unit 4: PageSpeed Qualification (SSE) ✅
 
-- [ ] Stwórz: `lib/pagespeed.ts` — `checkUrl(url, strategy)` z AbortController 10s
-- [ ] Stwórz: `lib/utils/grading.ts` — `gradeFromScore`, `gradeLabel` (jeśli nie w Unit 2)
-- [ ] Stwórz: `app/api/leads/check-quality/route.ts` — GET SSE endpoint
-- [ ] SSE events: `progress`, `result`, `error`, `done`
-- [ ] Sleep 1000ms między każdym PageSpeed call (rate limit)
-- [ ] Leady bez website → natychmiastowy grade N/A, bez PageSpeed call
-- [ ] Leady z pagespeed_checked_at < 24h → skip (cache)
-- [ ] Stwórz: `lib/pagespeed.test.ts`, `lib/utils/grading.test.ts`
+- [x] Stwórz: `lib/pagespeed.ts` — `checkUrl(url, strategy)` z AbortController 10s
+- [x] `gradeFromScore`, `gradeLabel` już w Unit 2
+- [x] Stwórz: `app/api/leads/check-quality/route.ts` — GET SSE endpoint
+- [x] SSE events: `progress`, `result`, `error`, `done`
+- [x] Sleep 1000ms między każdym PageSpeed call (rate limit)
+- [x] Leady bez website → natychmiastowy grade N/A, bez PageSpeed call
+- [x] Leady z pagespeed_checked_at < 24h → skip (cache)
+- [x] Stwórz: `lib/pagespeed.test.ts`
 
-**Test: [Unit]** `checkUrl` z mock zwracającym score 0.45 → `{ score: 45, mobileFriendly: false }`
-**Test: [Unit]** `checkUrl` z timeout mock → `{ score: null, mobileFriendly: null }`
-**Test: [Unit]** `gradeFromScore(72)` → `'B'`
-**Test: [Unit]** `gradeFromScore(null)` (website = null) → `'N/A'`
-**Test: [Unit]** `gradeFromScore(null)` (PageSpeed error) → `'error'`
+**Test: [Unit]** ✅ `checkUrl` z mock zwracającym score 0.45 → `{ score: 45, mobileFriendly: false }`
+**Test: [Unit]** ✅ `checkUrl` z timeout mock → `{ score: null, mobileFriendly: null }`
+**Test: [Unit]** ✅ `gradeFromScore(72)` → `'B'` (w lead.test.ts)
+**Test: [Unit]** ✅ `gradeFromScore(null)` (website = null) → `'N/A'` (w lead.test.ts)
+**Test: [Unit]** ✅ `gradeFromScore(null)` (PageSpeed error) → `'error'` (w lead.test.ts)
 **Test: [E2E]** Otwórz `/search`, kliknij "Sprawdź strony" → pasek postępu aktualizuje się, tabela pokazuje grade dla każdego leadu
 
 **Weryfikacja:** SSE stream emituje eventy sekwencyjnie
@@ -205,6 +206,6 @@ Ostatnia aktualizacja: 2026-05-18
 ## Postęp ogólny
 
 - [x] Faza 1: Fundament (Units 1-2) ✅ — commit 48c2680
-- [ ] Faza 2: Data Pipeline (Units 3-4)
+- [x] Faza 2: Data Pipeline (Units 3-4) ✅
 - [ ] Faza 3: UI + CRM (Units 5-6)
 - [ ] Faza 4: Outreach (Units 7-8)

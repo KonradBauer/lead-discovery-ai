@@ -1,7 +1,7 @@
 # Lead Finder MVP — Kontekst techniczny
 
 Branch: `feature/lead-finder-mvp`
-Ostatnia aktualizacja: 2026-05-18
+Ostatnia aktualizacja: 2026-05-18 (Faza 2)
 
 ## Stack techniczny
 
@@ -176,6 +176,19 @@ Kluczowe ograniczenia wpływające na implementację:
 - Typed errors — `throw new AppError(...)`, nie `throw "string"`
 - Rate limiting na każdym public endpoint
 - `nodemailer` TYLKO server-side — nigdy importować w Client Components
+
+## Zmiany — Faza 2 (2026-05-18)
+
+### Nowe pliki
+- `lib/google-maps.ts` — searchPlaces (3 strony, 2s delay) + getPlaceDetails
+- `lib/pagespeed.ts` — checkUrl z AbortController 10s, strategy mobile
+- `app/api/search/route.ts` — POST, upsert ON CONFLICT(place_id), p-limit 10 concurrent
+- `app/api/leads/check-quality/route.ts` — GET SSE: progress/result/done/error events, 1s delay, 24h cache
+- `lib/google-maps.test.ts` — 7 unit testów (pagination fake timers)
+- `lib/pagespeed.test.ts` — 5 unit testów (AbortError simulation)
+
+### Poprawka database.ts
+Supabase JS v2.106 wymaga `Relationships: []` per tabela oraz `Views` + `Functions` w schemacie. Bez tego typy spada do `never`. Dodano pola do `lib/types/database.ts`.
 
 ## Źródła
 
