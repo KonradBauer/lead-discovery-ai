@@ -8,6 +8,17 @@ export interface GeneratedEmail {
   body: string
 }
 
+export function parseEmailGenerated(raw: string | null): GeneratedEmail | null {
+  if (!raw) return null
+  try {
+    const parsed = JSON.parse(raw) as { subject?: unknown; body?: unknown }
+    if (typeof parsed.subject === 'string' && typeof parsed.body === 'string') {
+      return { subject: parsed.subject, body: parsed.body }
+    }
+    return null
+  } catch { return null }
+}
+
 function getClient(): Anthropic {
   const key = process.env.ANTHROPIC_API_KEY
   if (!key) throw new AppError('Missing ANTHROPIC_API_KEY', 'CONFIG_ERROR')

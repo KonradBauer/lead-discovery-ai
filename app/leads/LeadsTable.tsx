@@ -51,6 +51,7 @@ export function LeadsTable({ leads, total, page, filters }: Props) {
     if (filters.city && key !== 'city') sp.set('city', filters.city)
     if (filters.query && key !== 'query') sp.set('query', filters.query)
     if (value) sp.set(key, value)
+    if (key !== 'page') sp.delete('page')
     router.push(`${pathname}?${sp.toString()}`)
   }
 

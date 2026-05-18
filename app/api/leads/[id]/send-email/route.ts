@@ -1,28 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabase } from '@/lib/supabase'
+import { parseEmailGenerated } from '@/lib/claude'
 import { send } from '@/lib/mailer'
 import { logger } from '@/lib/logger'
 import { AppError, isAppError } from '@/lib/errors'
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 interface RouteContext {
   params: Promise<{ id: string }>
 }
 
-function parseEmailGenerated(raw: string | null): { subject: string; body: string } | null {
-  if (!raw) return null
-  try {
-    const parsed = JSON.parse(raw) as { subject?: unknown; body?: unknown }
-    if (typeof parsed.subject === 'string' && typeof parsed.body === 'string') {
-      return { subject: parsed.subject, body: parsed.body }
-    }
-    return null
-  } catch {
-    return null
-  }
-}
-
 export async function POST(req: NextRequest, { params }: RouteContext): Promise<NextResponse> {
   const { id } = await params
+
+  if (!UUID_RE.test(id)) {
+    return NextResponse.json(
+      { data: null, error: { code: 'NOT_FOUND', message: 'Lead nie istnieje' } },
+      { status: 404 }
+    )
+  }
 
   try {
     const supabase = getSupabase()
@@ -53,18 +50,22 @@ export async function POST(req: NextRequest, { params }: RouteContext): Promise<
 
     await send({ to: lead.email, subject, text: body })
 
-    await supabase.from('email_logs').insert({
+    const { error: logError } = await supabase.from('email_logs').insert({
       lead_id: id,
       subject,
       body,
       recipient_email: lead.email,
     })
 
+    if (logError) {
+      logger.warn({ leadId: id, err: logError }, 'Failed to insert email_log after send')
+    }
+
     if (lead.status === 'new') {
       await supabase.from('leads').update({ status: 'contacted' }).eq('id', id)
     }
 
-    logger.info({ leadId: id, to: lead.email }, 'Email sent and logged')
+    logger.info({ leadId: id, toDomain: lead.email.split('@')[1] }, 'Email sent and logged')
     return NextResponse.json({ data: { sent: true, newStatus: lead.status === 'new' ? 'contacted' : lead.status }, error: null })
   } catch (err) {
     if (isAppError(err)) {

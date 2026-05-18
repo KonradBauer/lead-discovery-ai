@@ -69,8 +69,7 @@ describe('buildExcel', () => {
     const sheet = wb.worksheets[0]
     expect(sheet.rowCount).toBe(2)
 
-    const gradeCell = sheet.getRow(2).values as string[]
-    const gradeVal = gradeCell.find(v => typeof v === 'string' && v.startsWith('F'))
-    expect(gradeVal).toBeDefined()
+    const gradeValue = sheet.getRow(2).getCell(8).value  // 'Grade' is column 8
+    expect(gradeValue).toBe('F — Słaba')
   })
 })

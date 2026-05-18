@@ -1,7 +1,7 @@
 # Lead Finder MVP — Kontekst techniczny
 
 Branch: `feature/lead-finder-mvp`
-Ostatnia aktualizacja: 2026-05-18 (Faza 4)
+Ostatnia aktualizacja: 2026-05-18 (Poprawki po review fazy 4)
 
 ## Stack techniczny
 
@@ -176,6 +176,53 @@ Kluczowe ograniczenia wpływające na implementację:
 - Typed errors — `throw new AppError(...)`, nie `throw "string"`
 - Rate limiting na każdym public endpoint
 - `nodemailer` TYLKO server-side — nigdy importować w Client Components
+
+## Review Fazy 4 (2026-05-18)
+
+Code review przeprowadzony przez 5 agentów (security, performance, architecture, coverage, E2E).
+Pełny raport: `docs/active/lead-finder-mvp/review-faza-4.md`
+
+**Wynik:** ⛔ WYMAGA POPRAWEK — 2×P1, 12×P2, 11×P3, E2E 4/4 passed
+
+**Kluczowe wnioski:**
+- P1: `parseEmailGenerated` zduplikowana w `route.ts` i `LeadDetailForm` — przenieść do `lib/claude.ts`
+- P1: Non-null assertion `!` w `mailer.ts:35` — niezgodność z coding rules
+- P2: PII (email adresy) w structured logs
+- P2: Race condition w `handleEmailContentBlur` podczas `isGenerating`
+- P2: Brak test files dla `export/route.ts` i `generate-email/route.ts`
+- P2: Słaba asercja `toBeDefined()` w `excel.test.ts`
+
+---
+
+## Zmiany — Poprawki po review fazy 4 (2026-05-18)
+
+### P1 — Blokujące
+
+- `lib/claude.ts`: dodano export `parseEmailGenerated(raw)` — eliminuje duplikację między `send-email/route.ts` i `LeadDetailForm.tsx`
+- `lib/mailer.ts`: usunięto non-null assertion `!` → `GMAIL_USER ?? ''`; dodano `export function _resetTransporter()` do izolacji testów
+
+### P2 — Ważne
+
+- `lib/mailer.ts`: log PII fix — `to: options.to` → `toDomain: options.to.split('@')[1]` (RODO)
+- `app/api/leads/[id]/send-email/route.ts`: log PII fix analogiczny; import `parseEmailGenerated` z `lib/claude.ts`; UUID validation (early 404); error check po `email_logs.insert`
+- `app/api/leads/[id]/generate-email/route.ts`: UUID validation dodana
+- `app/api/leads/export/route.ts`: `.limit(2000)` na zapytaniu Supabase; `logger.warn` przy truncation; `isAppError` check w catch
+- `app/leads/[id]/LeadDetailForm.tsx`: import `parseEmailGenerated` z `lib/claude.ts`; guard `if (isGenerating) return` w `handleEmailContentBlur`; `toast.error` w error path `save()`
+- `app/leads/LeadsTable.tsx`: reset page na 1 przy zmianie filtrów (`sp.delete('page')`)
+- Nowe pliki testowe: `app/api/leads/export/route.test.ts` (3 testy), `app/api/leads/[id]/generate-email/route.test.ts` (3 testy)
+
+### P3 — Drobne
+
+- `lib/claude.test.ts`: `toThrow('CLAUDE_API_ERROR')` → `rejects.toMatchObject({ code: 'CLAUDE_API_ERROR' })`; test dla partial JSON (tylko subject bez body); `mockCreate.mockClear()` w `beforeEach`
+- `lib/mailer.test.ts`: `toThrow('SMTP_ERROR')` → `rejects.toMatchObject({ code: 'SMTP_ERROR' })`
+- `lib/excel.test.ts`: usunięto `toBeInstanceOf(Buffer)` (ExcelJS zwraca Node Buffer, nie ArrayBuffer); asercja grade przez `getCell(8)` (index) zamiast `getCell('grade')` (klucz nie przeżywa round-trip do buffer)
+- `app/api/leads/[id]/send-email/route.test.ts`: `vi.resetModules()` przed każdym `vi.doMock`; UUID w test IDs; test fallback gdy `email_generated: null`
+
+### Wynik testów po poprawkach
+
+55/55 testów przechodzi. Zero błędów TypeScript. Zero błędów lintera.
+
+---
 
 ## Zmiany — Faza 4 (2026-05-18)
 

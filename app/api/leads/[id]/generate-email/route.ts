@@ -5,12 +5,21 @@ import { rowToLead } from '@/lib/types/lead'
 import { logger } from '@/lib/logger'
 import { AppError, isAppError } from '@/lib/errors'
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 interface RouteContext {
   params: Promise<{ id: string }>
 }
 
 export async function POST(req: NextRequest, { params }: RouteContext): Promise<NextResponse> {
   const { id } = await params
+
+  if (!UUID_RE.test(id)) {
+    return NextResponse.json(
+      { data: null, error: { code: 'NOT_FOUND', message: 'Lead nie istnieje' } },
+      { status: 404 }
+    )
+  }
 
   try {
     const supabase = getSupabase()

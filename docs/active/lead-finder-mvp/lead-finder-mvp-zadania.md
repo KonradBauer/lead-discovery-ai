@@ -203,6 +203,29 @@ Ostatnia aktualizacja: 2026-05-18
 
 ---
 
+## Do poprawy po review fazy 4 ✅
+
+- [x] 🔴 [blocking] **lib/mailer.ts:35** — non-null assertion `!` na `GMAIL_USER`; użyj `?? ''`
+- [x] 🔴 [blocking] **send-email/route.ts:11-22 + LeadDetailForm.tsx:28-35** — zduplikowana `parseEmailGenerated`; przenieś do `lib/claude.ts`
+- [x] 🟠 [important] **lib/mailer.ts:44 + send-email/route.ts:68** — PII w logach: pełny email; zastąp przez domenę `email.split('@')[1]`
+- [x] 🟠 [important] **LeadDetailForm.tsx:80** — brak `if (isGenerating) return` w `handleEmailContentBlur`
+- [x] 🟠 [important] **lib/mailer.ts** — dodaj `export function _resetTransporter()` dla izolacji testów
+- [x] 🟠 [important] **brak pliku** — stwórz `app/api/leads/export/route.test.ts` (plan wymagał testu filtra `grade=F`)
+- [x] 🟠 [important] **send-email/route.test.ts** — dodaj test: `email_generated: null` → email z pustym body
+- [x] 🟠 [important] **claude.test.ts** — dodaj test: partial JSON z Claude (`{ subject }` bez `body`)
+- [x] 🟠 [important] **brak pliku** — stwórz `app/api/leads/[id]/generate-email/route.test.ts` (lead not found, błąd Claude)
+- [x] 🟠 [important] **lib/excel.test.ts:74** — zamień `toBeDefined()` na `toBe('F — Słaba')` (asercja precyzyjna)
+- [x] 🟠 [important] **export/route.ts:43** — dodaj `isAppError(err)` check w catch (spójność z innymi routes)
+- [x] 🟠 [important] **send-email/route.ts:56** — dodaj `{ error }` check po `email_logs.insert` i `logger.warn`
+- [x] 🟠 [important] **LeadDetailForm.tsx:61** — dodaj `toast.error(...)` przy błędzie `save()` (spójność z generate/send)
+- [x] 🟠 [important] **generate-email/route.ts + send-email/route.ts** — waliduj format UUID `id` przed `.eq('id', id)` (fail fast)
+- [x] 🟡 [nit] **LeadsTable.tsx:37-44** — zmiana filtra resetuje `page` do 1
+- [x] 🟡 [nit] **export/route.ts** — dodaj `.limit(2000)` + log warn gdy `leads.length >= 2000`
+- [x] 🟡 [nit] **send-email/route.test.ts** — test 200-OK sprawdza `body.data.sent === true` i `newStatus`
+- [x] 🟡 [nit] **claude.test.ts:69** — zmień `toContain('28')` na `toContain('28/100')` (precyzyjniejsza asercja)
+
+---
+
 ## Postęp ogólny
 
 - [x] Faza 1: Fundament (Units 1-2) ✅ — commit 48c2680

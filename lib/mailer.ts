@@ -11,6 +11,8 @@ export interface SendOptions {
 
 let _transporter: Transporter | null = null
 
+export function _resetTransporter(): void { _transporter = null }
+
 function getTransporter(): Transporter {
   if (_transporter) return _transporter
 
@@ -32,7 +34,7 @@ function getTransporter(): Transporter {
 
 export async function send(options: SendOptions): Promise<void> {
   const transporter = getTransporter()
-  const from = process.env.GMAIL_USER!
+  const from = process.env.GMAIL_USER ?? ''
 
   try {
     await transporter.sendMail({
@@ -41,7 +43,7 @@ export async function send(options: SendOptions): Promise<void> {
       subject: options.subject,
       text: options.text,
     })
-    logger.info({ to: options.to, subject: options.subject }, 'Email sent via SMTP')
+    logger.info({ toDomain: options.to.split('@')[1], subject: options.subject }, 'Email sent via SMTP')
   } catch (err) {
     throw new AppError(`SMTP error: ${String(err)}`, 'SMTP_ERROR')
   }

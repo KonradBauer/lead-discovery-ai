@@ -67,7 +67,16 @@ describe('generateColdEmail', () => {
 
     const passedContent = (mockCreate.mock.calls[0][0] as { messages: Array<{ content: string }> })
       .messages[0].content
-    expect(passedContent).toContain('28')
+    expect(passedContent).toContain('28/100')
+  })
+
+  it('throws AppError when Claude returns partial JSON (missing body)', async () => {
+    const { generateColdEmail } = await import('@/lib/claude')
+    mockCreate.mockResolvedValue({
+      content: [{ type: 'text', text: '{"subject":"Only subject"}' }],
+    })
+
+    await expect(generateColdEmail(mockLead)).rejects.toMatchObject({ code: 'CLAUDE_API_ERROR' })
   })
 
   it('throws AppError when Claude returns non-JSON', async () => {

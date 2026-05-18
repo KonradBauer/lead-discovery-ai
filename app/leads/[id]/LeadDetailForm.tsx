@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 import type { Lead, LeadStatus, EmailLog } from '@/lib/types/lead'
+import { parseEmailGenerated } from '@/lib/claude'
 import { GradeBadge } from '@/components/ui/GradeBadge'
 
 interface Props {
@@ -24,15 +25,6 @@ const STATUS_OPTIONS: { value: LeadStatus; label: string }[] = [
   { value: 'won', label: 'Wygrany' },
   { value: 'lost', label: 'Przegrany' },
 ]
-
-function parseEmailGenerated(raw: string | null): { subject: string; body: string } | null {
-  if (!raw) return null
-  try {
-    const p = JSON.parse(raw) as { subject?: unknown; body?: unknown }
-    if (typeof p.subject === 'string' && typeof p.body === 'string') return { subject: p.subject, body: p.body }
-    return null
-  } catch { return null }
-}
 
 export function LeadDetailForm({ lead, emailLogs }: Props) {
   const [email, setEmail] = useState(lead.email ?? '')
@@ -57,7 +49,7 @@ export function LeadDetailForm({ lead, emailLogs }: Props) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(patch),
       })
-      if (!res.ok) setSaveError('Nie udało się zapisać')
+      if (!res.ok) { setSaveError('Nie udało się zapisać'); toast.error('Nie udało się zapisać') }
     } finally {
       setIsSaving(false)
     }
@@ -78,6 +70,7 @@ export function LeadDetailForm({ lead, emailLogs }: Props) {
   }
 
   function handleEmailContentBlur() {
+    if (isGenerating) return
     if (!emailSubject && !emailBody) return
     save({ email_generated: JSON.stringify({ subject: emailSubject, body: emailBody }) })
   }

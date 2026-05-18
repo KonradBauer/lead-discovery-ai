@@ -3,7 +3,7 @@ import { getSupabase } from '@/lib/supabase'
 import { rowToLead } from '@/lib/types/lead'
 import { buildExcel } from '@/lib/excel'
 import { logger } from '@/lib/logger'
-import { AppError } from '@/lib/errors'
+import { AppError, isAppError } from '@/lib/errors'
 
 export async function GET(req: NextRequest): Promise<Response> {
   const sp = req.nextUrl.searchParams
@@ -18,6 +18,7 @@ export async function GET(req: NextRequest): Promise<Response> {
       .from('leads')
       .select('*')
       .order('created_at', { ascending: false })
+      .limit(2000)
 
     if (status) q = q.eq('status', status)
     if (grade) q = q.eq('performance_grade', grade)
@@ -28,6 +29,11 @@ export async function GET(req: NextRequest): Promise<Response> {
     if (error) throw new AppError(error.message, 'DATABASE_ERROR')
 
     const leads = (data ?? []).map(rowToLead)
+
+    if (leads.length >= 2000) {
+      logger.warn({ count: leads.length }, 'Excel export hit 2000-row limit — results may be truncated')
+    }
+
     const buffer = await buildExcel(leads)
     const date = new Date().toISOString().slice(0, 10)
 
@@ -42,6 +48,12 @@ export async function GET(req: NextRequest): Promise<Response> {
     })
   } catch (err) {
     logger.error({ err }, 'GET /api/leads/export error')
+    if (isAppError(err)) {
+      return new Response(
+        JSON.stringify({ data: null, error: { code: err.code, message: err.message } }),
+        { status: 500, headers: { 'Content-Type': 'application/json' } }
+      )
+    }
     return new Response(
       JSON.stringify({ data: null, error: { code: 'INTERNAL_ERROR', message: 'Błąd eksportu' } }),
       { status: 500, headers: { 'Content-Type': 'application/json' } }
