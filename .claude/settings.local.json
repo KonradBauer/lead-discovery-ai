@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem *)",
+      "Bash(npx shadcn@latest *)",
+      "Bash(npx tsc *)",
+      "Bash(npm run *)",
+      "WebSearch",
+      "Skill(dev-docs)",
+      "Bash(git init *)",
+      "Bash(git checkout *)",
+      "Bash(npm --version)",
+      "Bash(npm install *)",
+      "Bash(Select-String -Pattern \"\\(added|warn|error|npm\\)\")",
+      "Bash(Select-Object -Last 10)",
+      "Bash(git reset *)",
+      "Bash(git commit -m ' *)",
+      "Bash(git add *)",
+      "Bash(git commit -m 'docs\\(lead-finder-mvp\\): oznacz Fazę 1 jako ukończoną *)",
+      "Bash(npx vitest *)",
+      "Bash(git commit *)",
+      "Bash(findstr /C:\"typescript\" /C:\"@types/node\")",
+      "Bash(node *)",
+      "Bash(npx next *)"
+    ],
+    "deny": [
+      "**/.env",
+      "**/.env.*"
+    ]
+  }
+}
