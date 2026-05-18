@@ -1,0 +1,211 @@
+# Lead Finder MVP — Checklist zadań
+
+Branch: `feature/lead-finder-mvp`
+Ostatnia aktualizacja: 2026-05-18
+
+---
+
+## Faza 1: Fundament
+
+### Unit 1: Project Setup
+
+- [ ] Inicjalizacja Next.js 14+ (TypeScript, TailwindCSS, App Router)
+- [ ] Instalacja dependencies: `@supabase/supabase-js`, `nodemailer`, `@anthropic-ai/sdk`, `exceljs`, `pino`, `zod`, `p-limit`
+- [ ] Konfiguracja shadcn/ui z TailwindCSS v4
+- [ ] `tsconfig.json` — strict mode, path aliases (`@/*`)
+- [ ] Stwórz: `.env.local.example` (wszystkie wymagane zmienne, bez wartości)
+- [ ] Stwórz: `lib/logger.ts` — Pino structured logger
+- [ ] Stwórz: `lib/errors.ts` — typed AppError class
+- [ ] Stwórz: `middleware.ts` — ochrona hasłem (cookie `admin_session`)
+- [ ] Stwórz: `app/api/auth/route.ts` — login POST + logout
+- [ ] Stwórz: `app/login/page.tsx` — formularz logowania
+- [ ] Stwórz: `app/layout.tsx` — root layout z shadcn providers
+- [ ] Stwórz: `app/page.tsx` — redirect → `/leads`
+
+**Test: [E2E]** Otwórz `/leads` bez logowania → redirect do `/login`
+**Test: [E2E]** Wpisz złe hasło → błąd "Nieprawidłowe hasło"
+**Test: [E2E]** Wpisz poprawne hasło → redirect do `/leads`
+**Test: [E2E]** Po zalogowaniu otwórz `/leads` → brak redirect
+
+**Weryfikacja:** `npm run build` bez błędów TypeScript
+**Weryfikacja:** Middleware blokuje dostęp do chronionych stron
+
+---
+
+### Unit 2: Database Schema
+
+- [ ] Stwórz: `supabase/migrations/001_initial_schema.sql` (tabele searches, leads, email_logs)
+- [ ] Dodaj UNIQUE constraint `leads(place_id)`
+- [ ] Dodaj indeksy: `leads(status)`, `leads(performance_grade)`, `leads(city)`, `leads(search_id)`
+- [ ] Stwórz: `lib/supabase.ts` — service_role client singleton (server-side only)
+- [ ] Stwórz: `lib/types/database.ts` — TypeScript types matching schema
+- [ ] Stwórz: `lib/types/lead.ts` — `Lead`, `LeadStatus`, `PerformanceGrade` types
+- [ ] Stwórz: `lib/validators/lead.ts` — Zod schemas
+- [ ] Stwórz: `lib/utils/grading.ts` — `gradeFromScore`, `gradeLabel`
+- [ ] Stwórz: `lib/types/lead.test.ts` — unit testy
+
+**Test: [Unit]** `gradeFromScore(95)` → `'A'`
+**Test: [Unit]** `gradeFromScore(45)` → `'F'`
+**Test: [Unit]** `gradeFromScore(null)` (no website) → `'N/A'`; (PageSpeed error) → `'error'`
+**Test: [Unit]** Zod schema odrzuca `status: 'invalid_value'`
+**Test: [Unit]** Zod schema akceptuje `website: null`
+
+**Weryfikacja:** `npx supabase db push` bez błędów
+**Weryfikacja:** `npm run typecheck` bez błędów po wygenerowaniu types
+
+---
+
+## Faza 2: Data Pipeline
+
+### Unit 3: Google Maps Discovery API
+
+- [ ] Stwórz: `lib/google-maps.ts` — `searchPlaces`, `getPlaceDetails`
+- [ ] Paginacja: iteracja przez max 3 strony, 2s delay między `next_page_token`
+- [ ] Rate limit Places Details: 10 concurrent z `p-limit`
+- [ ] Stwórz: `lib/validators/search.ts` — Zod schema dla `SearchRequest`
+- [ ] Stwórz: `app/api/search/route.ts` — POST endpoint
+- [ ] Upsert leads z ON CONFLICT(place_id): UPDATE score fields, zachowaj status/notes/email
+- [ ] Stwórz: `lib/google-maps.test.ts` — unit testy z mock fetch
+
+**Test: [Unit]** `searchPlaces` z mock API zwraca poprawną tablicę `PlaceSearchResult`
+**Test: [Unit]** Paginacja: mock zwraca `next_page_token` → funkcja wywołuje drugie zapytanie po 2s
+**Test: [Unit]** `getPlaceDetails` mapuje response na `PlaceDetails` z nullable `website`
+**Test: [Unit]** Upsert: drugi import tego samego `place_id` zachowuje istniejący `status`
+
+**Weryfikacja:** POST "elektryk Warszawa" zwraca ≥10 firm
+**Weryfikacja:** Leady w Supabase mają poprawne `place_id`, `name`, `website` (lub null)
+
+---
+
+### Unit 4: PageSpeed Qualification (SSE)
+
+- [ ] Stwórz: `lib/pagespeed.ts` — `checkUrl(url, strategy)` z AbortController 10s
+- [ ] Stwórz: `lib/utils/grading.ts` — `gradeFromScore`, `gradeLabel` (jeśli nie w Unit 2)
+- [ ] Stwórz: `app/api/leads/check-quality/route.ts` — GET SSE endpoint
+- [ ] SSE events: `progress`, `result`, `error`, `done`
+- [ ] Sleep 1000ms między każdym PageSpeed call (rate limit)
+- [ ] Leady bez website → natychmiastowy grade N/A, bez PageSpeed call
+- [ ] Leady z pagespeed_checked_at < 24h → skip (cache)
+- [ ] Stwórz: `lib/pagespeed.test.ts`, `lib/utils/grading.test.ts`
+
+**Test: [Unit]** `checkUrl` z mock zwracającym score 0.45 → `{ score: 45, mobileFriendly: false }`
+**Test: [Unit]** `checkUrl` z timeout mock → `{ score: null, mobileFriendly: null }`
+**Test: [Unit]** `gradeFromScore(72)` → `'B'`
+**Test: [Unit]** `gradeFromScore(null)` (website = null) → `'N/A'`
+**Test: [Unit]** `gradeFromScore(null)` (PageSpeed error) → `'error'`
+**Test: [E2E]** Otwórz `/search`, kliknij "Sprawdź strony" → pasek postępu aktualizuje się, tabela pokazuje grade dla każdego leadu
+
+**Weryfikacja:** SSE stream emituje eventy sekwencyjnie
+**Weryfikacja:** Leady w Supabase mają `performance_score` i `performance_grade` po zakończeniu
+**Weryfikacja:** Leady bez strony mają `performance_grade = 'N/A'`
+
+---
+
+## Faza 3: UI + CRM
+
+### Unit 5: Lead Discovery UI
+
+- [ ] Stwórz: `app/search/page.tsx` — Server Component wrapper
+- [ ] Stwórz: `app/search/SearchForm.tsx` — Client Component (formularz Miasto+Branża)
+- [ ] Stwórz: `app/search/SearchResults.tsx` — Client Component (EventSource consumer)
+- [ ] EventSource: nasłuchuje `progress`, `result`, `done`
+- [ ] useEffect cleanup: `return () => eventSource.close()`
+- [ ] Stwórz: `components/ui/LeadCard.tsx` — karta leadu z grade badge
+- [ ] Stwórz: `components/ui/GradeBadge.tsx` — kolorowy badge (A=zielony, F=czerwony, N/A=szary)
+- [ ] Stwórz: `components/ui/ProgressBar.tsx`
+
+**Test: [E2E]** Wpisz "elektryk" + "Warszawa", kliknij "Szukaj" → lista leadów pojawia się, progress bar startuje, grade'y pojawiają się kolejno
+**Test: [E2E]** Lead bez strony → od razu pokazuje badge "Brak strony" (N/A), nie czeka na PageSpeed
+**Test: [E2E]** Zamknij stronę podczas sprawdzania → EventSource.close() wywoływane (brak błędów w konsoli)
+
+**Weryfikacja:** Lista leadów wyświetla się przed zakończeniem sprawdzania PageSpeed
+**Weryfikacja:** Grade badge dla każdego leadu aktualizuje się przez SSE
+**Weryfikacja:** Brak memory leak (EventSource cleanup w useEffect)
+
+---
+
+### Unit 6: CRM — Lista i Szczegół Leadu
+
+- [ ] Stwórz: `app/api/leads/route.ts` — GET z filtrami (status, grade, city, query), paginacja 50/page
+- [ ] Stwórz: `app/api/leads/[id]/route.ts` — PATCH (status, notes, email, email_generated)
+- [ ] Zod validate PATCH: tylko dozwolone pola, email valid lub null
+- [ ] Stwórz: `app/leads/page.tsx` — Server Component z searchParams
+- [ ] Stwórz: `app/leads/LeadsTable.tsx` — Client Component z filtrami → URL searchParams
+- [ ] Stwórz: `app/leads/[id]/page.tsx` — Lead detail Server Component
+- [ ] Stwórz: `app/leads/[id]/LeadDetailForm.tsx` — edycja email/notes/status, auto-save on blur
+- [ ] Przycisk "Wyślij email" disabled gdy lead.email === null (tooltip "Wpisz email kontaktowy")
+- [ ] Historia wysłanych emaili z `email_logs`
+
+**Test: [Unit]** `PATCH /api/leads/[id]` z `{ status: 'invalid' }` → 400
+**Test: [Unit]** `PATCH /api/leads/[id]` z `{ email: 'not-an-email' }` → 400
+**Test: [Unit]** `GET /api/leads?grade=F` zwraca tylko leady z grade F
+**Test: [E2E]** Otwórz `/leads` → tabela z leadami, filtruj po grade=F → lista się odświeża
+**Test: [E2E]** Otwórz `/leads/[id]` → wpisz email, zmień status → zapisuje się bez page reload
+**Test: [E2E]** Lead bez emaila → przycisk "Wyślij email" jest disabled z tooltipem
+
+**Weryfikacja:** Filtry działają przez URL searchParams (bookmarkowalne)
+**Weryfikacja:** PATCH zachowuje pola które nie zostały przekazane
+
+---
+
+## Faza 4: Outreach
+
+### Unit 7: AI Email Generation
+
+- [ ] Stwórz: `lib/claude.ts` — `generateColdEmail(lead)` → `{ subject, body }`
+- [ ] Model: `claude-haiku-4-5-20251001`, max 400 tokenów
+- [ ] Prompt w języku polskim, 3 akapity max, 150 słów max
+- [ ] Prompt zawiera: name, category, city, website (lub info o braku), performance_score, issues
+- [ ] Parsowanie JSON response z `response.content[0].text`
+- [ ] Stwórz: `app/api/leads/[id]/generate-email/route.ts` — POST endpoint
+- [ ] Zapisz do `leads.email_generated` po generacji
+- [ ] Modyfikuj: `app/leads/[id]/LeadDetailForm.tsx` — sekcja z subject input + body textarea
+- [ ] Button "Generuj ponownie" — nadpisuje poprzedni pitch
+- [ ] Stwórz: `lib/claude.test.ts` — unit testy z mock Anthropic SDK
+
+**Test: [Unit]** `generateColdEmail` z mock Claude zwraca `{ subject, body }` jako string
+**Test: [Unit]** Lead z `website: null` → prompt zawiera "firma nie ma strony internetowej"
+**Test: [Unit]** Lead z `performance_score: 28` → prompt zawiera score 28
+**Test: [E2E]** Kliknij "Generuj pitch" → loading state, potem textarea z wygenerowanym emailem
+**Test: [E2E]** Edytuj wygenerowany email → po blur auto-save, po odświeżeniu strony treść zachowana
+
+**Weryfikacja:** Generowany email zawiera nazwę firmy i PageSpeed score
+**Weryfikacja:** `leads.email_generated` zaktualizowane w Supabase po generacji
+
+---
+
+### Unit 8: Email Sending + Excel Export
+
+- [ ] Stwórz: `lib/mailer.ts` — Nodemailer singleton (GMAIL_USER + GMAIL_APP_PASSWORD, port 587)
+- [ ] `mailer.send(options)` → throws AppError przy SMTP failure
+- [ ] Stwórz: `app/api/leads/[id]/send-email/route.ts` — POST endpoint
+- [ ] Validate: lead.email !== null, w przeciwnym razie 400
+- [ ] INSERT email_logs po wysłaniu
+- [ ] UPDATE leads.status = 'contacted' (jeśli był 'new')
+- [ ] Stwórz: `lib/excel.ts` — ExcelJS builder z kolumnami leadów
+- [ ] Kolumny .xlsx: Nazwa, Adres, Miasto, Branża, Telefon, Email, Strona, Grade, Score, Status, Notatki, Data dodania
+- [ ] Stwórz: `app/api/leads/export/route.ts` — GET z filtrami → download .xlsx
+- [ ] `Content-Disposition: attachment; filename="leady-YYYY-MM-DD.xlsx"`
+- [ ] UI: toast sukcesu po wysłaniu + zmiana statusu w UI
+- [ ] UI: button "Eksportuj do Excel" na `/leads` z aktualnymi filtrami
+- [ ] Stwórz: `lib/mailer.test.ts`, `lib/excel.test.ts`
+
+**Test: [Unit]** `POST /api/leads/[id]/send-email` z lead bez emaila → 400 z jasnym komunikatem
+**Test: [Unit]** `mailer.send` z mock transporter zwraca void bez błędu
+**Test: [Unit]** Excel builder tworzy poprawny Buffer z oczekiwanymi kolumnami
+**Test: [Unit]** Export z filtrem `grade=F` zawiera tylko leady F w arkuszu
+**Test: [E2E]** Kliknij "Wyślij email" → loading state, sukces toast, status leadu zmienia się na "Skontaktowany"
+**Test: [E2E]** Kliknij "Eksportuj do Excel" → przeglądarka pobiera plik .xlsx
+
+**Weryfikacja:** Email dostarczony do odbiorcy testowego
+**Weryfikacja:** `email_logs` ma rekord z treścią i datą wysłania
+**Weryfikacja:** Pobrany .xlsx otwiera się w Excel/Google Sheets z poprawnymi kolumnami
+
+---
+
+## Postęp ogólny
+
+- [ ] Faza 1: Fundament (Units 1-2)
+- [ ] Faza 2: Data Pipeline (Units 3-4)
+- [ ] Faza 3: UI + CRM (Units 5-6)
+- [ ] Faza 4: Outreach (Units 7-8)
